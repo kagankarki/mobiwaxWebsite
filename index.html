@@ -1,248 +1,218 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="az">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mobiwax – Kapında Araç Yıkama</title>
-  <meta name="description" content="Mobiwax ile aracını olduğun yerde yıkatırsın. Uygulamadan randevu al, ekibimiz kapına gelsin.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #0a84ff;
-      --primary-2: #00c6ff;
-      --dark: #0b1b2b;
-      --text: #4a5a6a;
-      --light: #f4f8fc;
-      --border: #e6edf4;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: #fff; line-height: 1.6; }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-
-    /* Header */
-    header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-    header .container { display: flex; justify-content: space-between; align-items: center; height: 68px; }
-    .logo { font-size: 1.45rem; font-weight: 800; color: var(--dark); letter-spacing: -.5px; display: flex; align-items: center; gap: 8px; }
-    .logo-mark { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); display: grid; place-items: center; color: #fff; font-size: 1rem; }
-    .logo span { color: var(--primary); }
-    nav { display: flex; align-items: center; gap: 28px; font-weight: 500; font-size: .95rem; }
-    nav a:hover { color: var(--primary); }
-    nav .btn { padding: 10px 18px; margin: 0; }
-
-    /* Buttons */
-    .btn { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--primary), #3a9cff); color: #fff; padding: 14px 26px; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 20px rgba(10,132,255,.25); transition: transform .2s, box-shadow .2s; }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(10,132,255,.35); }
-    .btn.ghost { background: #fff; color: var(--dark); border: 1px solid var(--border); box-shadow: none; }
-    .btn.ghost:hover { border-color: var(--primary); color: var(--primary); }
-
-    /* Hero */
-    .hero { position: relative; overflow: hidden; padding: 90px 0 100px; background: radial-gradient(circle at 85% 20%, rgba(0,198,255,.18), transparent 45%), radial-gradient(circle at 10% 90%, rgba(10,132,255,.12), transparent 40%), var(--light); }
-    .hero .container { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
-    .badge { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--primary); margin-bottom: 22px; }
-    .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.2); }
-    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1; color: var(--dark); letter-spacing: -1.5px; margin-bottom: 20px; }
-    .hero h1 .grad { background: linear-gradient(135deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hero p { font-size: 1.12rem; max-width: 500px; margin-bottom: 32px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .stats { display: flex; gap: 36px; margin-top: 44px; }
-    .stats strong { display: block; font-size: 1.5rem; color: var(--dark); }
-    .stats small { font-size: .85rem; }
-
-    /* Phone mockup */
-    .phone { width: 280px; margin: 0 auto; background: var(--dark); border-radius: 40px; padding: 12px; box-shadow: 0 30px 60px rgba(11,27,43,.25); transform: rotate(3deg); }
-    .screen { background: #fff; border-radius: 30px; padding: 22px 18px; min-height: 500px; }
-    .screen-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .screen-top b { color: var(--dark); font-size: 1.05rem; }
-    .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ffd56b, #ff9a6b); }
-    .map { height: 150px; border-radius: 18px; background: linear-gradient(135deg, #dff1ff, #eaf9ff); position: relative; margin-bottom: 16px; overflow: hidden; }
-    .map::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#cfe6f7 1px, transparent 1px), linear-gradient(90deg, #cfe6f7 1px, transparent 1px); background-size: 28px 28px; }
-    .pin { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); font-size: 1.8rem; }
-    .pill-row { display: flex; gap: 8px; margin-bottom: 16px; }
-    .pill { flex: 1; text-align: center; font-size: .75rem; font-weight: 600; padding: 8px 4px; border-radius: 10px; background: var(--light); color: var(--dark); }
-    .pill.active { background: var(--primary); color: #fff; }
-    .order { border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-    .order div { display: flex; justify-content: space-between; font-size: .85rem; }
-    .order div + div { margin-top: 6px; }
-    .order b { color: var(--dark); }
-    .screen .cta-btn { display: block; text-align: center; background: var(--primary); color: #fff; padding: 12px; border-radius: 12px; font-weight: 600; font-size: .9rem; }
-
-    /* Sections */
-    section { padding: 96px 0; }
-    .section-head { text-align: center; max-width: 560px; margin: 0 auto 56px; }
-    .eyebrow { color: var(--primary); font-weight: 700; font-size: .85rem; letter-spacing: 1.5px; text-transform: uppercase; }
-    .section-head h2 { font-size: clamp(1.8rem, 3.5vw, 2.4rem); color: var(--dark); letter-spacing: -.8px; margin: 8px 0 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
-    .card { background: #fff; border: 1px solid var(--border); padding: 32px 28px; border-radius: 20px; transition: transform .25s, box-shadow .25s, border-color .25s; }
-    .card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(11,27,43,.08); border-color: transparent; }
-    .icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 1.6rem; background: linear-gradient(135deg, #e3f1ff, #e6fbff); margin-bottom: 20px; }
-    .card h3 { color: var(--dark); font-size: 1.2rem; margin-bottom: 8px; }
-    .price { margin-top: 16px; font-weight: 700; color: var(--primary); }
-
-    .alt { background: var(--light); }
-    .steps { counter-reset: step; }
-    .step { position: relative; }
-    .step-no { width: 44px; height: 44px; border-radius: 14px; background: var(--dark); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: 20px; }
-
-    /* CTA */
-    .cta-box { background: linear-gradient(135deg, var(--dark), #123a63); border-radius: 28px; padding: 64px 32px; text-align: center; color: #fff; position: relative; overflow: hidden; }
-    .cta-box::after { content: ""; position: absolute; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(0,198,255,.35), transparent 70%); top: -140px; right: -100px; }
-    .cta-box h2 { font-size: clamp(1.8rem, 3.5vw, 2.4rem); margin-bottom: 12px; position: relative; z-index: 1; }
-    .cta-box p { opacity: .8; margin: 0 auto 32px; max-width: 480px; position: relative; z-index: 1; }
-    .cta-box .hero-actions { justify-content: center; position: relative; z-index: 1; }
-    .store { background: #fff; color: var(--dark); box-shadow: none; }
-    .store:hover { box-shadow: 0 10px 24px rgba(0,0,0,.2); }
-    .mail { margin-top: 28px; font-size: .95rem; opacity: .85; position: relative; z-index: 1; }
-    .mail a { color: var(--primary-2); font-weight: 600; }
-
-    footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: .9rem; }
-    footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    footer a:hover { color: var(--primary); }
-
-    @media (max-width: 860px) {
-      .hero .container { grid-template-columns: 1fr; text-align: center; }
-      .hero p { margin-left: auto; margin-right: auto; }
-      .hero-actions, .stats { justify-content: center; }
-      .phone { transform: none; margin-top: 16px; }
-    }
-    @media (max-width: 600px) {
-      nav a:not(.btn) { display: none; }
-      .hero { padding: 60px 0 70px; }
-      section { padding: 72px 0; }
-      .stats { gap: 24px; }
-      footer .container { justify-content: center; text-align: center; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mobi WAX – Buxarlı avtoyuma ünvanınızda</title>
+<meta name="description" content="Buxarlı avtoyuma ünvanınıza gəlir: orta hesabla 15 dəqiqəyə, hər yumada 190 litr suya qənaətlə. Saytda avtomobili özünüz yuyub baxın.">
+<link rel="canonical" href="https://www.waxmobi.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.waxmobi.com/">
+<meta property="og:title" content="mobi WAX – Buxarlı avtoyuma ünvanınızda">
+<meta property="og:description" content="Avtomobiliniz haradadırsa, biz oradayıq.">
+<meta property="og:image" content="https://www.waxmobi.com/img/paylas.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04103a">
+<link rel="alternate" hreflang="az" href="https://www.waxmobi.com/?lang=az">
+<link rel="alternate" hreflang="tr" href="https://www.waxmobi.com/?lang=tr">
+<link rel="alternate" hreflang="en" href="https://www.waxmobi.com/?lang=en">
+<link rel="alternate" hreflang="ru" href="https://www.waxmobi.com/?lang=ru">
+<link rel="alternate" hreflang="x-default" href="https://www.waxmobi.com/">
+<link rel="manifest" href="site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"mobi WAX","legalName":"Mobi Azerbaijan MMC","url":"https://www.waxmobi.com/","logo":"https://www.waxmobi.com/img/icon-512.png","email":"support@waxmobi.com"}</script>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" as="image" href="img/sahne.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<a class="atla" href="#buxar" data-i="atla">Məzmuna keç</a>
 
-  <header>
-    <div class="container">
-      <a href="#" class="logo"><span class="logo-mark">💧</span><b>mobi<span>wax</span></b></a>
-      <nav>
-        <a href="#hizmetler">Hizmetler</a>
-        <a href="#nasil">Nasıl Çalışır?</a>
-        <a href="#iletisim" class="btn">İndir</a>
-      </nav>
-    </div>
-  </header>
+<header id="bas">
+  <a href="#" class="logo" aria-label="mobi WAX"><img src="img/logo.webp" alt="mobi WAX" width="568" height="272"></a>
+  <nav id="menu">
+    <a href="#addimlar" data-i="nav_adim">Necə işləyir</a>
+    <a href="#su" data-i="nav_su">Su qənaəti</a>
+    <a href="#qiymet" data-i="nav_fiyat">Qiymət</a>
+    <a href="#suallar" data-i="nav_sss">Suallar</a>
+    <a href="#son" class="nav-son" data-i="c_b">Mənə xəbər verin</a>
+  </nav>
+  <div class="diller" role="group" aria-label="Dil / Language">
+    <button type="button" data-dil="az">AZ</button><button type="button" data-dil="tr">TR</button><button type="button" data-dil="en">EN</button><button type="button" data-dil="ru">RU</button>
+  </div>
+  <button type="button" id="menuac" aria-expanded="false" aria-controls="menu" data-ia="menu" aria-label="Menyu"><i></i><i></i></button>
+</header>
 
-  <div class="hero">
-    <div class="container">
-      <div>
-        <div class="badge">Kapında araç yıkama</div>
-        <h1>Aracın nerede,<br><span class="grad">biz oradayız.</span></h1>
-        <p>Yıkamacıya gitmene gerek yok. Uygulamadan birkaç dokunuşla randevu al, ekibimiz kapına gelip aracını pırıl pırıl yapsın.</p>
-        <div class="hero-actions">
-          <a href="#iletisim" class="btn">Uygulamayı İndir →</a>
-          <a href="#nasil" class="btn ghost">Nasıl Çalışır?</a>
-        </div>
-        <div class="stats">
-          <div><strong>30 dk</strong><small>Ortalama süre</small></div>
-          <div><strong>7/24</strong><small>Randevu</small></div>
-          <div><strong>%100</strong><small>Kapında hizmet</small></div>
-        </div>
-      </div>
-
-      <div class="phone" aria-hidden="true">
-        <div class="screen">
-          <div class="screen-top">
-            <b>Merhaba 👋</b>
-            <div class="avatar"></div>
-          </div>
-          <div class="map"><div class="pin">📍</div></div>
-          <div class="pill-row">
-            <div class="pill active">Dış</div>
-            <div class="pill">İç</div>
-            <div class="pill">Wax</div>
-          </div>
-          <div class="order">
-            <div><span>Hizmet</span><b>Dış Yıkama</b></div>
-            <div><span>Saat</span><b>Bugün 14:30</b></div>
-            <div><span>Konum</span><b>Evim</b></div>
-          </div>
-          <span class="cta-btn">Randevu Al</span>
-        </div>
-      </div>
+<main>
+<section id="yika" aria-labelledby="h1">
+  <img class="yedek" src="img/sahne.webp" alt="" width="2048" height="1070">
+  <canvas id="sahne" aria-hidden="true"></canvas>
+  <canvas id="buhar" aria-hidden="true"></canvas>
+  <div class="perde" aria-hidden="true"></div>
+  <svg id="tabanca" viewBox="0 0 220 120" aria-hidden="true">
+    <path d="M214 118C190 96 176 84 150 78" fill="none" stroke="#0a0f1f" stroke-width="13" stroke-linecap="round"/>
+    <path d="M52 32l92 30c12 4 17 16 12 26s-15 13-26 9L42 60z" fill="#121a30"/>
+    <path d="M52 32l92 30c8 3 13 8 14 15L46 42z" fill="#2b3659"/>
+    <path d="M84 42l12 4-9 31-12-4z" fill="#ffe600"/>
+    <path d="M12 14l42 17-11 29L4 34z" fill="#1c2645"/><path d="M12 14l42 17-3 8L9 21z" fill="#46527a"/>
+    <circle cx="8" cy="24" r="10" fill="#0a0f1f"/>
+  </svg>
+  <div id="parmak" aria-hidden="true" hidden><i></i></div>
+  <svg id="tik" viewBox="620 480 1340 1230" aria-hidden="true"><path fill="#ffe600" d="M1958 615s-506 1052-507 1052c-1 0-40 71-91 28l-397-325-117-107c-6-5-9-11-9-19-1-14 1-34 14-59l54-120s34-44 71-13l299 223s41 19 66-11l404-773s22-28 50-28l147 87s31 27 16 65z"/></svg>
+  <div class="baslik">
+    <h1 id="h1" data-i="h1">Avtomobiliniz haradadırsa, biz oradayıq.</h1>
+    <p data-i="h1_alt">Buxarlı avtoyuma ünvanınıza gəlir. Orta hesabla 15 dəqiqəyə yanınızdayıq, siz isə işinizə davam edirsiniz.</p>
+  </div>
+  <div class="yika-panel">
+    <p id="ipucu" role="status" data-i="ipucu">Palçığı özünüz yuyun: buxarı avtomobilin üzərində gəzdirin.</p>
+    <div class="olcek"><span id="yuzde" aria-hidden="true">0%</span><div class="cubuk"><i id="dolu"></i></div></div>
+    <div class="dugmeler">
+      <button type="button" id="otomatik" class="btn sari" data-i="otomatik">Mənim yerimə yu</button>
+      <button type="button" id="paylas" class="btn sari" data-i="paylas" hidden>Paylaş</button>
+      <button type="button" id="ses" class="btn cizgi kare" aria-pressed="false" data-ia="ses" aria-label="Buxar səsi"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 11v6h4l6 5V6l-6 5z" fill="currentColor"/><path class="dalga" d="M18 10c2 2 2 6 0 8M21.500 7c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><path class="carpi" d="M18.500 11l6 6M24.500 11l-6 6" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button>
     </div>
   </div>
+</section>
 
-  <section id="hizmetler">
-    <div class="container">
-      <div class="section-head">
-        <div class="eyebrow">Hizmetler</div>
-        <h2>Aracın için ihtiyacın olan her şey</h2>
-        <p>Su ve ekipman bizden, sen sadece konumu seç.</p>
-      </div>
-      <div class="grid">
-        <div class="card">
-          <div class="icon">🚗</div>
-          <h3>Dış Yıkama</h3>
-          <p>Köpüklü yıkama, jant temizliği ve mikrofiber kurulama.</p>
-        </div>
-        <div class="card">
-          <div class="icon">🧽</div>
-          <h3>İç Temizlik</h3>
-          <p>Süpürme, torpido, koltuk ve kapı içi detaylı temizlik.</p>
-        </div>
-        <div class="card">
-          <div class="icon">✨</div>
-          <h3>Cila & Wax</h3>
-          <p>Boyayı koruyan, uzun süre parlaklık veren wax uygulaması.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+<section id="buxar">
+  <div class="metin">
+    <h2 data-i="b_h">Təzyiqli su yox, isti buxar</h2>
+    <p data-i="b_p">Xüsusi buxar texnologiyası avtomobilin həm xaricini, həm də daxilini yüksək temperaturda təmizləyir. Çirk və yağ daha asan qopur, yerdə gölməçə qalmır.</p>
+    <dl>
+      <div><dt data-i="f1">15 dəq</dt><dd data-i="f1a">ünvanınıza çatmaq üçün orta hədəfimiz</dd></div>
+      <div><dt data-i="f2">190 L</dt><dd data-i="f2a">hər yumada israf olunmayan su</dd></div>
+      <div><dt data-i="f3">2 seçim</dt><dd data-i="f3a">yalnız xarici, yaxud daxili və xarici</dd></div>
+    </dl>
+  </div>
+  <figure><img src="img/ekip.webp" width="853" height="1204" loading="lazy" data-ia="b_alt" alt="mobi WAX əməkdaşı avtomobili buxarla təmizləyir"><canvas id="buhar2" aria-hidden="true"></canvas></figure>
+</section>
 
-  <section id="nasil" class="alt">
-    <div class="container">
-      <div class="section-head">
-        <div class="eyebrow">Nasıl Çalışır?</div>
-        <h2>3 adımda tertemiz araç</h2>
-      </div>
-      <div class="grid">
-        <div class="card step">
-          <div class="step-no">1</div>
-          <h3>Randevu Al</h3>
-          <p>Uygulamadan hizmeti, gün ve saati seç.</p>
-        </div>
-        <div class="card step">
-          <div class="step-no">2</div>
-          <h3>Biz Gelelim</h3>
-          <p>Ekibimiz evine, işyerine ya da otoparka gelsin.</p>
-        </div>
-        <div class="card step">
-          <div class="step-no">3</div>
-          <h3>Keyfini Çıkar</h3>
-          <p>Sen işine bak, aracın tertemiz teslim edilsin.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+<section id="sehneler">
+  <h2 data-i="g_h">Tətbiqin içində nə baş verir</h2>
+  <div class="serit" tabindex="0" role="group" data-ia="g_h" aria-label="Tətbiqin içində nə baş verir">
+    <figure><div class="telefon" aria-hidden="true"><div class="ekran s-sec">
+      <div class="harita"><svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice"><path fill="#e8eef9" d="M0 0h300v190H0z"/><path fill="#cfe7d4" d="M190 0h110v70H206z"/><path fill="#bcdcff" d="M0 140c60-20 90 20 150 10s90-10 150 14v26H0z"/><path d="M-10 60l320 40M90-10l-30 210M200-10l24 210M-10 120l320-50" stroke="#fff" stroke-width="13" fill="none"/></svg><img src="img/pin.webp" alt=""></div>
+      <div class="unvan"><em data-u="unvan"></em><strong>10-AA-001</strong></div>
+      <div class="sekme"><u class="on" data-u="mode"></u><u data-u="extra"></u><u data-u="al"></u></div>
+      <div class="kartlar"><div><span data-u="yx"></span><em data-u="yuma"></em><strong>5<small>.00 ₼</small></strong></div><div class="sec"><span data-u="dx"></span><em data-u="yuma"></em><strong>7<small>.00 ₼</small></strong></div></div>
+      <i class="tb bas" data-u="davam"></i>
+      <div class="gelis"><span data-u="gv"></span><span>8 <q data-u="dq"></q></span></div><i class="dokun"></i>
+    </div></div><figcaption></figcaption></figure>
+    <figure><div class="telefon" aria-hidden="true"><div class="ekran s-ara">
+      <div class="kat ariyor"><div class="radar"><i></i><i></i><i></i><img src="img/pin.webp" alt=""></div><b data-u="mp"></b><span data-u="ar"></span><strong id="kronometre">00:12</strong></div>
+      <div class="kat oldu"><svg viewBox="620 480 1340 1230"><path fill="#ffe600" d="M1958 615s-506 1052-507 1052c-1 0-40 71-91 28l-397-325-117-107c-6-5-9-11-9-19-1-14 1-34 14-59l54-120s34-44 71-13l299 223s41 19 66-11l404-773s22-28 50-28l147 87s31 27 16 65z"/></svg><b data-u="es"></b><span data-u="bu"></span><div class="konfeti" id="konfeti"></div></div>
+    </div></div><figcaption></figcaption></figure>
+    <figure><div class="telefon" aria-hidden="true"><div class="ekran s-bil"><strong class="saat">14:30</strong><div id="bildirimler"></div></div></div><figcaption></figcaption></figure>
+    <figure><div class="telefon" aria-hidden="true"><div class="ekran s-lit">
+      <svg class="halka" viewBox="0 0 200 200"><circle cx="100" cy="100" r="84"/><circle class="yay" cx="100" cy="100" r="84" pathLength="100"/></svg><img class="araba" src="img/adim4.webp" alt=""><strong id="lit">950</strong><span data-i="litr"></span><b data-i="hed" class="hed"></b>
+    </div></div><figcaption></figcaption></figure>
+  </div>
+</section>
 
-  <section id="iletisim">
-    <div class="container">
-      <div class="cta-box">
-        <h2>Çok yakında yayında 🚀</h2>
-        <p>Mobiwax uygulaması çok yakında App Store ve Google Play'de. İlk haberdar olanlardan ol.</p>
-        <div class="hero-actions">
-          <a href="#" class="btn store"> App Store</a>
-          <a href="#" class="btn store">▶ Google Play</a>
+<section id="addimlar">
+  <h2 data-i="a_h">Sifarişdən təmiz avtomobilə beş addım</h2>
+  <div class="iki">
+    <div class="telefon-yeri">
+      <div class="telefon" aria-hidden="true">
+        <div class="ekran">
+          <div class="ikonlar" id="ikonlar"></div>
+          <b id="t_baslik"></b>
+          <svg class="cizgi-svg" viewBox="0 0 120 20"><path d="M3 13c24 8 52-12 113-6-40-2-72 16-104 10-6-1-9-2-9-4z" fill="#ffe600"/></svg>
+          <span id="t_metin"></span>
+          <div class="gorsel" id="t_gorsel"></div>
+          <i class="tb beyaz" data-i="t_islem">ƏMƏLİYYATLAR</i><i class="tb" data-i="t_destek">DƏSTƏK</i>
         </div>
-        <div class="mail">Soruların mı var? <a href="mailto:support@waxmobi.com">support@waxmobi.com</a></div>
       </div>
     </div>
-  </section>
+    <ol id="adimlar"><li data-n="0"><h3>Sifariş verin</h3><p>Ünvanı xəritədə seçin, avtomobili və yumanı seçin. Ən yaxın əməkdaş sifarişi qəbul edib avadanlığı hazırlayır.</p></li><li data-n="1"><h3>Yolda izləyin</h3><p>Əməkdaşımız yola çıxanda bildiriş gəlir. Haradadır, xəritədə canlı görürsünüz.</p></li><li data-n="2"><h3>Biz gəldik</h3><p>Avtomobilin yanında olmağınız şərt deyil. Lazım olsa, sizə zəng edirik.</p></li><li data-n="3"><h3>Buxar işə düşür</h3><p>Seçdiyiniz hər xidmət bitdikcə tətbiqdə işarələnir.</p></li><li data-n="4"><h3>Təhvil alın, ödəyin</h3><p>Nağd və ya kartla ödəyin. Qənaət etdiyiniz litrlər hesabınıza yazılır.</p></li></ol>
+  </div>
+</section>
 
-  <footer>
-    <div class="container">
-      <span>© 2026 Mobiwax. Tüm hakları saklıdır.</span>
-      <a href="mailto:support@waxmobi.com">support@waxmobi.com</a>
-    </div>
-  </footer>
+<section id="su">
+  <canvas id="suyuzu" aria-hidden="true"></canvas>
+  <div class="ust">
+    <h2 data-i="s_h">Suyu yox, buxarı seçin</h2>
+    <p data-i="s_p">Ayda neçə dəfə yuyursunuz?</p>
+    <div class="secici"><input type="range" id="ay" min="1" max="8" value="2" data-il="s_p" aria-label="Ayda neçə dəfə yuyursunuz?"><output id="ayout" for="ay">2</output></div>
+  </div>
+  <div class="sonuc" aria-live="polite">
+    <p class="buyuk"><span id="litre">4 560</span> <small data-i="litr">litr</small></p>
+    <p data-i="s_yil">bir ildə qənaət etdiyiniz su</p>
+    <p class="hediye"><b id="hediye">4</b> <span data-i="s_hediye">hədiyyə yuma. Hər 950 litr qənaətə bir avtomobil daxildən və xaricdən pulsuz yuyulur.</span></p>
+  </div>
+</section>
 
+<section id="qiymet">
+  <div class="sahne-arac"><img id="arac" src="img/suv.webp" width="1100" height="741" alt="" loading="lazy"></div>
+  <div class="fis">
+    <h2 data-i="q_h">Hansı avtomobil, hansı yuma?</h2>
+    <fieldset><legend data-i="q_tip">Avtomobil</legend><div class="cipler" id="tipler"></div></fieldset>
+    <fieldset><legend data-i="q_mod">Yuma</legend>
+      <label class="mod"><input type="radio" name="mod" value="5"><span data-i="m1">Yalnız xarici</span><b>5 ₼</b></label>
+      <label class="mod"><input type="radio" name="mod" value="7" checked><span data-i="m2">Daxili və xarici</span><b>7 ₼</b></label>
+    </fieldset>
+    <p class="toplam"><span id="ozet"></span><strong id="toplam">7 ₼</strong></p>
+    <p class="dip" data-i="q_not">Kondisioner, oturacaq, disk və cilalama kimi əlavələr tətbiqdə seçilir. Tətbiqdəki cari qiymət əsasdır.</p>
+  </div>
+</section>
+
+<section id="hazirliq">
+  <div class="metin">
+    <h2 data-i="d_h">Biz gəlmədən üç şeyə baxın</h2>
+    <ul>
+      <li><b data-i="d1">Ətrafda 1,5 metr yer</b><span data-i="d1a">Əməkdaşımız avtomobilin dörd tərəfində rahat işləməlidir.</span></li>
+      <li><b data-i="d2">Dəyərli əşyalar</b><span data-i="d2a">Daxili yumadan əvvəl onları yanınıza götürün.</span></li>
+      <li><b data-i="d3">Yola mane olmayan yer</b><span data-i="d3a">Avtomobil hərəkət axınının qarşısını kəsməsin.</span></li>
+    </ul>
+  </div>
+  <svg viewBox="0 0 520 620" role="img" data-ia="d_alt" aria-label="Avtomobilin hər tərəfində 1,5 metr boş yer">
+    <rect width="520" height="620" rx="28" fill="#0d2a86"/>
+    <path d="M0 28A28 28 0 0128 0h34v620H28a28 28 0 01-28-28z" fill="#081b5c"/><path d="M31 30v560" stroke="#fff" stroke-width="5" stroke-dasharray="34 26" opacity=".55"/>
+    <rect x="98" y="52" width="386" height="516" rx="26" fill="#1446c9" stroke="#ffe600" stroke-width="4" stroke-dasharray="14 12"/>
+    <path d="M214 160h170l26 40v256l-22 44H208l-22-44V200z" fill="#061650" opacity=".55" transform="translate(12 16)"/>
+    <g fill="#0a0f1f"><rect x="184" y="196" width="22" height="66" rx="9"/><rect x="386" y="196" width="22" height="66" rx="9"/><rect x="184" y="376" width="22" height="66" rx="9"/><rect x="386" y="376" width="22" height="66" rx="9"/></g>
+    <path d="M296 136c62 0 94 16 100 58 5 40 5 200 0 244-6 42-38 54-100 54s-94-12-100-54c-5-44-5-204 0-244 6-42 38-58 100-58z" fill="#2f7bff"/>
+    <path d="M296 136c62 0 94 16 100 58 5 40 5 200 0 244-3 22-13 36-30 44 16-70 16-270-6-336-17-7-38-10-64-10z" fill="#1857dd"/>
+    <path d="M216 244c26-14 134-14 160 0l-14 44c-30-8-102-8-132 0z" fill="#0a1c55"/><path d="M230 408c30 8 102 8 132 0l12 36c-30 12-126 12-156 0z" fill="#0a1c55"/>
+    <path d="M212 262l14 40v90l-14 32zM380 262l-14 40v90l14 32z" fill="#0a1c55"/><path d="M230 300c30-8 102-8 132 0v98c-30 8-102 8-132 0z" fill="#4b90ff"/>
+    <path d="M214 172c8-14 20-20 34-22l-4 20zM378 172c-8-14-20-20-34-22l4 20z" fill="#fff"/>
+    <g stroke="#ffe600" stroke-width="5" stroke-linecap="round" fill="none"><path d="M406 316h70M418 304l-13 12 13 12M464 304l13 12-13 12"/><path d="M296 60v68M284 72l12-13 12 13M284 116l12 13 12-13"/></g>
+    <g fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="25"><text x="441" y="290" text-anchor="middle">1,5 m</text><text x="320" y="103">1,5 m</text></g>
+  </svg>
+</section>
+
+<section id="suallar">
+  <h2 data-i="ss_h">Tez-tez soruşulanlar</h2>
+  <div id="sss"><details open=""><summary>Avtomobilin yanında olmalıyam?<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Xeyr. Yanında deyilsinizsə, əməkdaşımız çatanda sizə zəng edir.</p></details><details><summary>Bütün əməkdaşlar məşğuldursa?<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Növbəyə yazılırsınız. İlk boşalan əməkdaş sizə yönləndirilir və telefonunuza səsli bildiriş gəlir.</p></details><details><summary>Necə ödəyirəm?<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Yuma bitəndən sonra nağd və ya kredit kartı ilə.</p></details><details><summary>Bir neçə avtomobili eyni anda yuduran olar?<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Bəli. Hər avtomobil üçün yumanı və əlavələri ayrıca seçirsiniz.</p></details><details><summary>Hədiyyə yuma necə qazanılır?<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Hər avtomobil yuması hesabınıza 190 litr yazır. 950 litrə çatanda, yəni beş yumadan sonra, bir avtomobil daxildən və xaricdən pulsuz yuyulur.</p></details><details><summary>Sifarişi ləğv edə bilərəm?<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Bəli, əməkdaşımız yola çıxana qədər. Yola çıxdıqdan sonra ləğv etmək mümkün deyil.</p></details><details><summary>15 dəqiqə zəmanətdirmi?<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Xeyr, bu bizim orta hədəfimizdir. Sıxlıq, trafik və hava şəraiti müddəti uzada bilər. Əməkdaşın yolunu tətbiqdə canlı görürsünüz.</p></details></div>
+</section>
+
+<section id="son">
+  <div>
+    <h2 data-i="c_h">Tətbiq tezliklə App Store və Google Play-də</h2>
+    <p data-i="c_p">Çıxan kimi xəbər tutmaq istəyirsinizsə, bizə bir sətir yazın.</p>
+    <div class="sonlar"><a class="btn sari" id="haber" href="mailto:support@waxmobi.com" data-i="c_b">Mənə xəbər verin</a>
+    <button type="button" class="btn cizgi" id="kopya" data-i="kopya">Ünvanı kopyala</button></div>
+  </div>
+  <svg viewBox="240 300 1730 1400" aria-hidden="true"><path fill="#fff" d="M278 710h180c22 0 42 13 50 34l245 599c5 11 20 10 24-1l27-77 219 200-88 210c-11 27-38 45-68 45H659c-30 0-58-19-69-48L247 755c-8-22 8-45 31-45z"/><path fill="#ffe600" d="M1958 615s-506 1052-507 1052c-1 0-40 71-91 28l-397-325-117-107c-6-5-9-11-9-19-1-14 1-34 14-59l54-120s34-44 71-13l299 223s41 19 66-11l404-773s22-28 50-28l147 87s31 27 16 65z"/></svg>
+</section>
+</main>
+
+<footer>
+  <span>© <span id="yil">2026</span> Mobi Azerbaijan MMC</span>
+  <a href="yasal.html" data-i="sart">İstifadəçi şərtləri</a>
+  <a href="yasal.html#cerezler" data-i="cerez_p">Kukilər</a>
+  <button type="button" data-cerez data-i="cerez_a">Kuki ayarları</button>
+  <a href="mailto:support@waxmobi.com">support@waxmobi.com</a>
+  <a href="#" data-i="basa">Yuxarı</a>
+</footer>
+<div id="bildirim" role="status"></div>
+<noscript><style>.yika-panel,#parmak,.diller,#menuac{display:none!important}</style></noscript>
+<script src="js/metinler.js"></script>
+<script src="js/cerez.js"></script>
+<script src="js/yikama.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>
