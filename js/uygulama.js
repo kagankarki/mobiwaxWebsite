@@ -28,7 +28,7 @@ const EKRAN = [
   () => `<div class="a-panel">${harita()}</div>${sekme(0)}<p class="a-yon"><em>${M.u.sec1.trim()}</em><br>${M.u.sec2}</p>${modlar()}<button type="button" class="a-btn tb" data-is="ileri">${M.u.ekleB}</button><div class="a-gelis"><b>${M.u.gv}</b><b>8 ${M.u.dq}</b></div>`,
   () => `${baslik(M.u.ekleB)}<div class="a-nisan"><i>AZ</i><span id="a-nisan" class="${D.plaka ? 'dolu' : ''}">${D.plaka || M.u.plaka}</span></div><div class="a-araclar">${TIPLER.map(t => `<button type="button" class="k-${t}" data-is="tip" data-k="${t}" aria-pressed="${D.tip === t}" aria-label="${M.tipler[t]}"><img src="img/kart-${t}.webp" alt=""></button>`).join('')}</div><button type="button" class="a-btn tb" data-is="ileri">${M.u.ekle}</button><span class="a-btn a-bos">${M.u.arac}</span>`,
   () => `<div class="a-panel">${harita()}</div>${plaka()}${sekme(0)}<p class="a-yon"><em>${M.u.sec1.trim()}</em><br>${M.u.sec2}</p>${modlar()}<button type="button" class="a-btn tb" data-is="ileri">${M.u.davam}</button><div class="a-gelis"><b>${M.u.gv}</b><b>8 ${M.u.dq}</b></div>`,
-  () => `${baslik(M.u.extraB)}${plaka()}${sekme(1)}<div class="a-iki a-ek">${Object.keys(M.ek).map(k => kart(k, M.ek[k].toLocaleUpperCase(M.kod).split(' ').join('<br>'), '', F.ek[k], D.ek.has(k))).join('')}</div>${alt(M.u.davam)}`,
+  () => `${baslik(M.u.extraB)}${plaka()}${sekme(1)}<div class="a-iki a-ek">${Object.keys(F.ek).map(k => kart(k, M.ek[k].toLocaleUpperCase(M.kod).split(' ').join('<br>'), '', F.ek[k], D.ek.has(k))).join('')}</div>${alt(M.u.davam)}`,
   () => `${baslik(M.u.al)}${plaka()}${sekme(2)}<div class="a-ozet"><h4>${M.u.mode}</h4>${satir(D.mod === 'yx' ? M.u.yx : M.u.dx, D.mod === 'yx' ? F.dis : F.icdis)}${D.ek.size ? `<h4>${M.u.extra}</h4><div class="a-kay">${[...D.ek].map(k => satir(M.ek[k].toLocaleUpperCase(M.kod), F.ek[k])).join('')}</div>` : ''}</div><p class="a-ode">${M.u.o1}<em>${M.u.o2}</em>${M.u.o3}<em>${M.u.o4}</em>${M.u.o5}</p>${alt(M.u.al)}<span class="a-iptal">${M.u.iptal}</span>`,
   () => `<span class="a-geri">${GERI}</span><div class="a-orta"><img src="img/ok.webp" alt=""><b>${M.u.mp}</b><strong>${M.u.ar}</strong><time id="a-sure">00:00</time></div>`,
   () => `<div class="a-orta a-oldu"><img src="img/ok.webp" alt=""><b>${M.u.es}</b><strong>${M.u.bu}</strong><div class="konfeti">${Array.from({ length: 30 }, (_, i) => `<i style="--a:${i * 12}deg;--m:${30 + i * 17 % 40}cqw;--r:${['#efe62b', '#fff', '#5c88c4'][i % 3]}"></i>`).join('')}</div></div>`,
@@ -55,14 +55,14 @@ app.addEventListener('pointerdown', () => dur());
 const dur = () => { elle = true; if (!parmak.hidden) akis++; parmak.hidden = true; };
 
 /* --- gosterim --- */
-const BASILACAK = [['.a-unvan', '.tb'], ['.k-suv', '.tb'], ['.k-dx', '.tb'], ['.k-klima', '.k-disk', '.tb'], ['.tb']];
+const BASILACAK = [['.a-unvan', '.tb'], ['.k-suv', '.tb'], ['.k-dx', '.tb'], ['.a-ek .a-kart:nth-child(2)', '.a-ek .a-kart:nth-child(3)', '.tb'], ['.tb']];
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 const oynat = async () => {
   const n = ++akis; D = sifir(); goster(); parmak.hidden = false; parmak.style.transform = ''; await bekle(700);
   for (let e = 0; e < 5; e++) {
     if (e === 1) await bekle(1000);
     for (const s of BASILACAK[e]) {
-      if (n !== akis) return; const h = $(s, sahne); if (!h) return; const a = app.getBoundingClientRect(), r = h.getBoundingClientRect();
+      if (n !== akis) return; const h = $(s, sahne); if (!h) continue; const a = app.getBoundingClientRect(), r = h.getBoundingClientRect();
       parmak.style.transform = `translate(${r.left - a.left + r.width * .62}px,${r.top - a.top + r.height * .6}px)`; await bekle(800); if (n !== akis) return;
       parmak.classList.add('bas'); await bekle(170); parmak.classList.remove('bas'); if (n !== akis) return; $(s, sahne)?.click(); await bekle(s === '.tb' ? 750 : 420);
     }
@@ -76,6 +76,6 @@ document.addEventListener('dil', e => {
   M = e.detail; liste.replaceChildren(...M.si.map(([b, p]) => { const l = document.createElement('li'), d = document.createElement('button'), s = document.createElement('strong'), k = document.createElement('span'); d.type = 'button'; s.textContent = b; k.textContent = p; d.append(s, k); l.append(d); return l; }));
   D ||= sifir(); goster();
 });
-document.addEventListener('fiyat', e => { F = { dis: e.detail.dis, icdis: e.detail.icdis, ek: { ...EKSTRA, ...e.detail.ek } }; if (D && M && D.e < 5) goster(); });
+document.addEventListener('fiyat', e => { F = { dis: e.detail.dis, icdis: e.detail.icdis, ek: Object.keys(e.detail.ek).length ? { ...e.detail.ek } : { ...EKSTRA } }; if (D) for (const k of D.ek) if (!(k in F.ek)) D.ek.delete(k); if (D && M && D.e < 5) goster(); });
 if (!az) { let oldu = false; new IntersectionObserver(([g]) => { if (g.isIntersecting && !oldu) { oldu = true; if (!elle) oynat(); } else if (!g.isIntersecting && !parmak.hidden) { akis++; parmak.hidden = true; oldu = false; D = sifir(); goster(); } }, { threshold: .55 }).observe(app); }
 }

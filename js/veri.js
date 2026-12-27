@@ -7,7 +7,7 @@ const EN_BUYUK = 4 * 1024 * 1024;
 const $ = s => document.querySelector(s);
 const FIYAT = { dis: 5, icdis: 7, ek: {}, liste: [] };
 /* Admin'de tek dilde girilen ekstra adını sitenin çevirisiyle eşler. */
-const ESLE = [['klima', /klima|kondi[st]/i], ['koltuk', /koltuk|oturaca/i], ['etir', /et[ıi]r|ətir|parf|koku/i], ['teker', /teker|təkər|last[ıi]k/i], ['disk', /disk|jant/i], ['cila', /cila/i]];
+const ESLE = [['klima', /klima|kondi[st]/i], ['koltuk', /koltuk|oturaca/i], ['etir', /et[ıi]r|ətir|parf|koku/i], ['teker', /teker|təkər|last[ıi]k/i], ['disk', /disk|jant/i], ['cila', /cila/i], ['bagaj', /ba[gğ]aj/i]];
 let M, ilanlar = null, hata = false;
 const el = (t, m, s) => { const e = document.createElement(t); if (m !== undefined) e.textContent = m; if (s) e.className = s; return e; };
 const para = p => (Number.isInteger(p) ? p : p.toFixed(2)) + ' ₼';

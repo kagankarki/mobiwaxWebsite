@@ -133,7 +133,7 @@ const olc = () => {
   if (oran100 > .88 && !bitti) tamamla(); goster(bitti ? 1 : oran100);
 };
 const tamamla = () => {
-  bitti = true; otoYol = null; izc.fillStyle = '#fff'; izc.fillRect(0, 0, 512, 268); ciz = true; if (!azHareket) parla = .3;
+  bitti = true; otoYol = null; goster(1); izc.fillStyle = '#fff'; izc.fillRect(0, 0, 512, 268); ciz = true; if (!azHareket) parla = .3;
   sure = kendi && basla0 ? Math.max(1, Math.round((performance.now() - basla0) / 1000)) : 0;
   oto.dataset.i = 'tekrar'; ipucu.dataset.i = sure ? 'bitti_s' : 'bitti'; ipucu.dataset.n = sure; bolum.classList.add('bitti'); paylas.hidden = false; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(35); window.cevir?.();
 };
