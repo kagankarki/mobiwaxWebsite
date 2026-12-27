@@ -1,4 +1,4 @@
-# mobi WAX web sitesi
+# Waxmobi web sitesi
 
 Derleme gerektirmeyen statik site. Klasörü olduğu gibi herhangi bir sunucuya (Firebase Hosting, Netlify, GitHub Pages) koymak yeterli.
 
@@ -8,11 +8,18 @@ Yerelde açmak için: `python -m http.server 5178` ve ardından http://localhost
 | Ne değişecek | Nerede |
 |---|---|
 | Metinler ve diller | `js/metinler.js` |
-| Yıkama fiyatları | `index.html`, `name="mod"` satırları (değer ve yazı birlikte) |
+| Sorular | `js/sorular.js` |
+| Yıkama ve ekstra fiyatları | Admin uygulaması, "Hizmet Fiyat Listesi" (Azerbaycan). Sunucu cevap vermezse `js/veri.js` ve `index.html` içindeki 5/7 ₼ görünür |
+| Açık pozisyonlar ve başvurular | Admin uygulaması, "İnsan Kaynakları" |
+| Sipariş gösterimi | `js/uygulama.js` |
+| Buharlı fotoğraf | `js/buhar.js`, `img/yikama.webp`, `img/buhar*.webp` |
+| Sosyal hesaplar, WhatsApp | `index.html`, `#sirket` bölümü |
 | Renkler ve düzen | `css/site.css` |
 | Kirli araç sahnesi | `js/yikama.js` |
 | Çerez onayı, istatistik kodunun yeri | `js/cerez.js` (en üstteki açıklama) |
 | Kullanım şartları ve çerez metni | `yasal.html` (şartlar uygulamadaki sözleşmenin aynısı) |
 
 `?lang=az`, `tr`, `en` ya da `ru` ile dil bağlantıdan seçilebilir.
-Uygulama yayınlanınca `index.html` içindeki `#son` bölümüne mağaza bağlantılarını ekleyin.
+Uygulama yayınlanınca `index.html` içindeki `#son` bölümünde mağaza düğmelerini bağlantıya çevirin (açıklaması orada).
+
+Fiyatlar ve İnsan Kaynakları, Cloud Functions içindeki `siteVerisi` ve `isBasvurusu` fonksiyonlarına bağlıdır (`mobiWax_functions/functions/ik.js`).

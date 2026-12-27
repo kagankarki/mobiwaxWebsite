@@ -4,28 +4,43 @@ const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* --- dil --- */
 let dil = [new URLSearchParams(location.search).get('lang'), Cerez.oku('dil'), ...(navigator.languages || []).map(d => d.slice(0, 2))].find(d => METINLER[d]) || 'az';
-let M = METINLER[dil], adim = 0, tip = 'suv';
+let M = METINLER[dil], adim = 0, tip = 'suv', kat = 0;
 
 const cevir = window.cevir = () => {
-  M = METINLER[dil]; document.documentElement.lang = dil; document.title = M.title;
+  M = METINLER[dil]; M.kod = dil; document.documentElement.lang = dil; document.title = M.title;
   for (const e of $$('[data-i]')) if (M[e.dataset.i]) e.textContent = M[e.dataset.i];
   for (const e of $$('[data-ia]')) e.setAttribute(e.tagName === 'IMG' ? 'alt' : 'aria-label', M[e.dataset.ia]);
   for (const e of $$('[data-il]')) e.setAttribute('aria-label', M[e.dataset.il]);
   for (const e of $$('[data-u]')) e.textContent = M.u[e.dataset.u];
-  $$('#sehneler figcaption').forEach((c, i) => { const b = document.createElement('b'); b.textContent = M.g[i][0]; c.replaceChildren(b, M.g[i][1]); });
-  if ($('#bildirimler')) $('#bildirimler').replaceChildren(...M.n.map(n => { const d = document.createElement('div'), s = document.createElement('small'), p = document.createElement('p'); s.textContent = 'mobi WAX · ' + M.simdi; p.textContent = n; d.insertAdjacentHTML('afterbegin', '<img src="img/icon.svg" alt="">'); d.append(s, p); return d; }));
+  for (const e of $$('[data-ip]')) e.placeholder = M[e.dataset.ip];
+  $$('#xususiyyet figcaption').forEach((c, i) => { const b = document.createElement('b'); b.textContent = M.g[i][0]; c.replaceChildren(b, M.g[i][1]); });
+  if ($('#bildirimler')) $('#bildirimler').replaceChildren(...M.n.map(n => { const d = document.createElement('div'), s = document.createElement('small'), p = document.createElement('p'); s.textContent = 'Waxmobi · ' + M.simdi; p.textContent = n; d.insertAdjacentHTML('afterbegin', '<img src="img/icon.svg" alt="">'); d.append(s, p); return d; }));
   const ip = $('#ipucu'); ip.textContent = ip.textContent.replace('{n}', ip.dataset.n || '');
-  for (const b of $$('.diller button')) b.setAttribute('aria-pressed', b.dataset.dil === dil);
+  $('#dil').value = dil;
   $('#haber').href = 'mailto:support@waxmobi.com?subject=' + encodeURIComponent(M.c_konu);
 };
+const yaz = (t, m, s) => { const e = document.createElement(t); e.textContent = m; if (s) e.className = s; return e; };
+
+/* --- sorular: kategori ya da arama --- */
+const sade = a => a.toLocaleLowerCase(dil).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ə/g, 'e');
+const katCiz = () => $('#ss-kat').replaceChildren(...SORULAR[dil].map(([a], i) => { const b = yaz('button', a); b.type = 'button'; b.onclick = () => { kat = i; $('#ss-ara').value = ''; soruCiz(); }; return b; }));
+const soruCiz = () => {
+  const ara = sade($('#ss-ara').value.trim()), liste = ara ? SORULAR[dil].flatMap(k => k[1]).filter(s => sade(s.join(' ')).includes(ara)) : SORULAR[dil][kat][1];
+  [...$('#ss-kat').children].forEach((b, i) => b.setAttribute('aria-pressed', !ara && i === kat));
+  $('#sss').replaceChildren(...(liste.length ? liste.map(([s, c], i) => { const d = document.createElement('details'), b = yaz('summary', s); d.open = !i; b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'); d.append(b, yaz('p', c)); return d; }) : [yaz('p', M.ss_yok, 'ss-yok')]));
+};
+$('#ss-ara').addEventListener('input', soruCiz);
 const metinleriKur = () => {
   cevir();
   $('#adimlar').replaceChildren(...M.adimlar.map(([b, p], i) => { const li = document.createElement('li'), h = document.createElement('h3'), t = document.createElement('p'); li.dataset.n = i; h.textContent = b; t.textContent = p; li.append(h, t); goz.observe(li); return li; }));
-  $('#sss').replaceChildren(...M.sss.map(([s, c], i) => { const d = document.createElement('details'), b = document.createElement('summary'), p = document.createElement('p'); d.open = !i; b.textContent = s; b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'); p.textContent = c; d.append(b, p); return d; }));
-  $('#tipler').replaceChildren(...Object.entries(M.tipler).map(([k, a]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a; b.setAttribute('aria-pressed', k === tip); b.onclick = () => aracSec(k); return b; }));
-  adimGoster(adim); fiyat(); suHesap();
+  $('#ss-ara').value = ''; katCiz(); soruCiz();
+  for (const b of $$('#tipler button')) b.textContent = M.tipler[b.dataset.tip];
+  $('#yesil').replaceChildren(...M.y_p.map(a => yaz('p', a)), ...M.y.flatMap(([b, p]) => [yaz('h3', b), ...p.map(a => yaz('p', a))]), yaz('p', M.y_son, 'soz'));
+  $('#kunye').replaceChildren(...M.k.map(([a, b]) => { const d = document.createElement('div'), v = yaz('dd', b); if (b.includes('@')) { const l = yaz('a', b); l.href = 'mailto:' + b; v.replaceChildren(l); } d.append(yaz('dt', a), v); return d; }));
+  adimGoster(adim); aracIsaret(); suHesap();
+  document.dispatchEvent(new CustomEvent('dil', { detail: M }));
 };
-for (const b of $$('.diller button')) b.onclick = () => { dil = b.dataset.dil; Cerez.yaz('dil', dil, 365); metinleriKur(); Cerez.cevir(M); };
+$('#dil').onchange = e => { dil = e.target.value; Cerez.yaz('dil', dil, 365); metinleriKur(); Cerez.cevir(M); };
 
 /* --- ust cubuk --- */
 const bas = $('#bas'), kaydi = () => bas.classList.toggle('dolu', scrollY > innerHeight * .6); addEventListener('scroll', kaydi, { passive: true }); kaydi();
@@ -47,18 +62,18 @@ const goz = new IntersectionObserver(g => { for (const x of g) if (x.isIntersect
 
 /* --- qiymet --- */
 const arac = $('#arac');
-const aracSec = k => { if (k === tip) return; tip = k; [...$('#tipler').children].forEach((b, i) => b.setAttribute('aria-pressed', Object.keys(M.tipler)[i] === k)); arac.classList.add('degis'); const y = new Image(); y.onload = () => setTimeout(() => { if (tip === k) { arac.src = y.src; arac.classList.remove('degis'); } }, azHareket ? 0 : 200); y.src = `img/${k}.webp`; fiyat(); };
-const fiyat = () => { const m = $('[name=mod]:checked'); $('#toplam').textContent = m.value + ' ₼'; $('#ozet').textContent = `${M.tipler[tip]}, ${M[m.nextElementSibling.dataset.i].toLocaleLowerCase(dil)}`; };
-for (const m of $$('[name=mod]')) m.onchange = fiyat;
+const aracIsaret = () => { for (const s of $$('#tipler tr')) s.classList.toggle('on', s.dataset.tip === tip); for (const b of $$('#tipler button')) b.setAttribute('aria-pressed', b.dataset.tip === tip); };
+const aracSec = k => { if (k === tip) return; tip = k; aracIsaret(); arac.classList.add('degis'); const y = new Image(); y.onload = () => setTimeout(() => { if (tip === k) { arac.src = y.src; arac.classList.remove('degis'); } }, azHareket ? 0 : 200); y.src = `img/${k}.webp`; };
+$('#tipler').addEventListener('click', e => { const s = e.target.closest('tr'); if (s) aracSec(s.dataset.tip); });
 
 /* --- su: dalgalanan yuzey, seviye tasarrufa gore --- */
-const su = $('#su'), sc = $('#suyuzu'), s2 = sc.getContext('2d'), ay = $('#ay'), N = 90;
+const su = $('#su'), sonuc = $('#su .sonuc'), sc = $('#suyuzu'), s2 = sc.getContext('2d'), ay = $('#ay'), N = 90;
 let W = 1, H = 1, dalga = new Float32Array(N), hiz = new Float32Array(N), seviye = .3, hedef = .4, sayi = 0, sayiH = 0, t0 = 0, baloncuk = [], suGor = false, suDon = false, samandira = .74, egim = 0, egimH = 0;
-const suHesap = () => { const n = +ay.value; sayiH = n * 190 * 12; hedef = .47 + n * .017; $('#ayout').textContent = n; $('#hediye').textContent = Math.floor(sayiH / 950); if (azHareket || !suDon) { sayi = sayiH; seviye = hedef; litreYaz(); } if (azHareket) suCiz(0); };
+const suHesap = () => { const n = +ay.value; sayiH = n * 190 * 12; hedef = Math.min(.86, ((sonuc.offsetHeight + parseFloat(getComputedStyle(su).paddingBottom) + 46) / su.offsetHeight) + n * .006); $('#ayout').textContent = n; $('#su-yil').textContent = M.s_yil.replace('{y}', n * 12); $('#su-siz').textContent = M.s_siz.replace('{y}', n * 12).replace('{h}', Math.floor(sayiH / 950)); if (azHareket || !suDon) { sayi = sayiH; seviye = hedef; litreYaz(); } if (azHareket) suCiz(0); };
 const litreYaz = () => { $('#litre').textContent = Math.round(sayi).toLocaleString(dil === 'en' ? 'en' : 'ru').replace(/\u00a0/g, '\u202f'); };
 const carp = (x, g) => { const i = Math.round(x / W * (N - 1)); for (let k = -3; k <= 3; k++) if (hiz[i + k] !== undefined) hiz[i + k] += g * (1 - Math.abs(k) / 4); };
 ay.oninput = () => { suHesap(); carp(W * .3, 9); carp(W * .8, -7); };
-const suBoy = () => { const r = su.getBoundingClientRect(), o = Math.min(devicePixelRatio || 1, 1.5); W = r.width; H = r.height; sc.width = W * o; sc.height = H * o; s2.setTransform(o, 0, 0, o, 0, 0); suCiz(t0); };
+const suBoy = () => { const r = su.getBoundingClientRect(), o = Math.min(devicePixelRatio || 1, 1.5); W = r.width; H = r.height; sc.width = W * o; sc.height = H * o; s2.setTransform(o, 0, 0, o, 0, 0); suHesap(); suCiz(t0); };
 const yuzey = (i, t) => H * (1 - seviye) - (i / (N - 1) - .5) * W * egim + dalga[i] + Math.sin(i * .16 + t * .0011) * 7 + Math.sin(i * .07 - t * .0007) * 9;
 const egri = (t, d) => { s2.beginPath(); s2.moveTo(0, H); for (let i = 0; i < N; i++) s2.lineTo(i / (N - 1) * W, yuzey(i, t + d * 900) - d); s2.lineTo(W, H); s2.closePath(); };
 const suCiz = t => {
@@ -83,26 +98,17 @@ let sx = null; su.addEventListener('pointermove', e => { const r = su.getBoundin
 su.addEventListener('pointerdown', e => { if (e.target !== ay) carp(e.clientX - su.getBoundingClientRect().left, 16); });
 new ResizeObserver(suBoy).observe(su);
 
-/* --- ekip fotografindaki buhar --- */
-const b2 = $('#buhar2'), c2 = b2.getContext('2d'); let p2 = [], g2 = false, d2 = false;
-const buhar2 = () => {
-  if (!g2 || document.hidden) { d2 = false; return; } const r = b2.getBoundingClientRect(); if (b2.width !== Math.round(r.width * .6)) { b2.width = Math.round(r.width * .6); b2.height = Math.round(r.height * .6); }
-  const w = b2.width, h = b2.height, s = Math.max(w / 853, h / 1204), ox = (w - 853 * s) / 2, oy = (h - 1204 * s) * .06;
-  if (p2.length < 46 && Math.random() < .55) p2.push({ x: ox + 505 * s, y: oy + 560 * s, vx: .3 + Math.random() * .9, vy: -.5 - Math.random() * .7, r: 7, o: .6 });
-  c2.clearRect(0, 0, w, h); p2 = p2.filter(p => p.o > .02); for (const p of p2) { p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += .75; p.o -= .0062; c2.globalAlpha = p.o; c2.drawImage(PUF, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); }
-  requestAnimationFrame(buhar2);
-};
 if (!azHareket) {
   new IntersectionObserver(([g]) => { suGor = g.isIntersecting; if (suGor && !suDon) { suDon = true; requestAnimationFrame(suDongu); } }).observe(su);
-  new IntersectionObserver(([g]) => { g2 = g.isIntersecting; if (g2 && !d2) { d2 = true; requestAnimationFrame(buhar2); } }).observe(b2);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (suGor && !suDon) { suDon = true; requestAnimationFrame(suDongu); } if (g2 && !d2) { d2 = true; requestAnimationFrame(buhar2); } });
+  new IntersectionObserver((g, o) => { if (g[0].isIntersecting) { o.disconnect(); $('#kazan').classList.add('dol'); } }, { threshold: .5 }).observe($('#kazan'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (suGor && !suDon) { suDon = true; requestAnimationFrame(suDongu); } });
 }
 /* --- uygulama sahneleri: yalnizca gorunurken oynar --- */
-const seh = $('#sehneler'); let sehZ = 0;
+const seh = $('#xususiyyet'); let sehZ = 0;
 $('#konfeti').innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="--a:${i * 13.8}deg;--m:${28 + i * 17 % 34}cqw;--r:${['#ffe600', '#fff', '#2f8bff'][i % 3]}"></i>`).join('');
 if (!azHareket) new IntersectionObserver(([g]) => {
   seh.classList.toggle('oyna', g.isIntersecting); clearInterval(sehZ);
-  if (g.isIntersecting) { const b = performance.now(); sehZ = setInterval(() => { const s = (performance.now() - b) / 1000, k = s % 8, l = s % 7; $('#kronometre').textContent = '00:' + String(Math.min(12, Math.floor(k * 3))).padStart(2, '0'); $('#lit').textContent = Math.round(950 * Math.min(1, Math.max(0, l - .4) / 3.4)); }, 80); }
+  if (g.isIntersecting) { const b = performance.now(); sehZ = setInterval(() => { const s = (performance.now() - b) / 1000, o = (t, a, u) => Math.min(1, Math.max(0, (t - a) / u)); $('#yol-dk').textContent = Math.max(1, Math.ceil(15 * (1 - o(s % 10, .6, 8)))); $('#dam').textContent = Math.round(190 * o(s % 6, .3, 1.6)); $('#lit').textContent = Math.round(950 * o(s % 9, .4, 3.8)); }, 80); }
 }, { threshold: .15 }).observe(seh);
 
 /* --- menu --- */
@@ -110,14 +116,14 @@ const ma = $('#menuac'), menuK = a => { ma.setAttribute('aria-expanded', a); bas
 ma.onclick = () => menuK(ma.getAttribute('aria-expanded') !== 'true');
 $('#menu').addEventListener('click', e => { if (e.target.closest('a')) menuK(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && bas.classList.contains('acik')) { menuK(false); ma.focus(); } });
-matchMedia('(min-width: 901px)').addEventListener('change', () => menuK(false));
+matchMedia('(min-width: 1281px)').addEventListener('change', () => menuK(false));
 
 /* --- adres kopyalama ve kisa bildirim --- */
 let bz; const bildir = window.bildir = m => { const b = $('#bildirim'); b.textContent = m; b.classList.add('on'); clearTimeout(bz); bz = setTimeout(() => b.classList.remove('on'), 2200); };
 $('#kopya').onclick = async () => { try { await navigator.clipboard.writeText('support@waxmobi.com'); bildir(M.kopyalandi); } catch { bildir('support@waxmobi.com'); } };
 
 /* --- fiyat: telefonda araci kaydirarak degistir --- */
-{ const a = $('.sahne-arac'); let b = null; const k = Object.keys(M.tipler);
+{ const a = $('.sahne-arac'); let b = null; const k = $$('#tipler tr').map(s => s.dataset.tip);
   a.addEventListener('pointerdown', e => b = e.clientX); addEventListener('pointerup', e => { if (b === null) return; const d = e.clientX - b; b = null; if (Math.abs(d) > 40) aracSec(k[(k.indexOf(tip) + (d < 0 ? 1 : k.length - 1)) % k.length]); }); addEventListener('pointercancel', () => b = null);
   new IntersectionObserver((g, o) => { if (g[0].isIntersecting) { o.disconnect(); for (const n of k) new Image().src = `img/${n}.webp`; } }, { rootMargin: '300px' }).observe(a); }
 

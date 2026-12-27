@@ -147,7 +147,7 @@ oto.addEventListener('click', () => { if (bitti) return kirlet(); if (azHareket)
 const elle = () => { if (!basla0) basla0 = performance.now(); kendi = true; parmak.hidden = true; };
 paylas.addEventListener('click', async () => {
   const m = METINLER[document.documentElement.lang], url = location.origin + location.pathname + '?lang=' + document.documentElement.lang, text = sure ? m.pay_s.replace('{n}', sure) : m.pay;
-  try { if (navigator.share) await navigator.share({ title: 'mobi WAX', text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); window.bildir?.(m.kopyalandi); } } catch {}
+  try { if (navigator.share) await navigator.share({ title: 'Waxmobi', text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); window.bildir?.(m.kopyalandi); } } catch {}
 });
 
 /* --- isaretci --- */
