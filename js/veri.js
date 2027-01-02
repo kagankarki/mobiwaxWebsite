@@ -5,7 +5,12 @@
 const SUNUCU = 'https://us-central1-mobiwax-cfaa1.cloudfunctions.net/';
 const EN_BUYUK = 4 * 1024 * 1024;
 const $ = s => document.querySelector(s);
-const FIYAT = { dis: 5, icdis: 7, ek: {}, liste: [] };
+/* Varsayılanlar müşteri uygulamasındaki yikama_fiyatlari.dart ile aynı. */
+const FIYAT = {
+  dis: { sedan: 6, suv: 7, cip: 8, hetcbek: 6, pikap: 10, minivan: 12 },
+  icdis: { sedan: 8, suv: 10, cip: 12, hetcbek: 8, pikap: 15, minivan: 20 },
+  ek: {}, liste: [],
+};
 /* Admin'de tek dilde girilen ekstra adını sitenin çevirisiyle eşler. */
 const ESLE = [['klima', /klima|kondi[st]/i], ['koltuk', /koltuk|oturaca/i], ['etir', /et[ıi]r|ətir|parf|koku/i], ['teker', /teker|təkər|last[ıi]k/i], ['disk', /disk|jant/i], ['cila', /cila/i], ['bagaj', /ba[gğ]aj/i]];
 let M, ilanlar = null, hata = false;
@@ -13,7 +18,7 @@ const el = (t, m, s) => { const e = document.createElement(t); if (m !== undefin
 const para = p => (Number.isInteger(p) ? p : p.toFixed(2)) + ' ₼';
 
 const fiyatYaz = () => {
-  for (const e of document.querySelectorAll('[data-fiyat]')) e.textContent = para(FIYAT[e.dataset.fiyat]);
+  for (const e of document.querySelectorAll('[data-fiyat]')) e.textContent = para(FIYAT[e.dataset.fiyat][e.closest('tr').dataset.tip]);
   const k = $('#ekstra'); k.hidden = !FIYAT.liste.length; $('#ekstra-not').hidden = !!FIYAT.liste.length;
   $('#ekstra-liste').replaceChildren(...FIYAT.liste.map(x => { const l = el('li'); l.append(el('span', x.k ? M.ek[x.k] : x.ad), el('b', para(x.fiyat))); return l; }));
 };
@@ -33,7 +38,8 @@ const getir = async () => {
   try {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), y = await fetch(SUNUCU + 'siteVerisi', { signal: c.signal }); clearTimeout(t);
     if (!y.ok) throw Error(y.status); const v = await y.json();
-    FIYAT.dis = v.fiyatlar.yalniz_harici || FIYAT.dis; FIYAT.icdis = v.fiyatlar.daxili_harici || FIYAT.icdis;
+    for (const [k, id] of [['dis', 'yalniz_harici'], ['icdis', 'daxili_harici']])
+      for (const t in FIYAT[k]) FIYAT[k][t] = v.tipler?.[id]?.[t] || v.fiyatlar[id] || FIYAT[k][t];
     FIYAT.liste = v.ekstralar.map(x => ({ ...x, k: ESLE.find(([, r]) => r.test(x.ad))?.[0] })); for (const x of FIYAT.liste) if (x.k) FIYAT.ek[x.k] = x.fiyat;
     ilanlar = v.ilanlar; document.dispatchEvent(new CustomEvent('fiyat', { detail: FIYAT }));
   } catch { hata = true; }

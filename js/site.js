@@ -7,7 +7,7 @@ let dil = [new URLSearchParams(location.search).get('lang'), Cerez.oku('dil'), .
 let M = METINLER[dil], adim = 0, tip = 'suv', kat = 0;
 
 const cevir = window.cevir = () => {
-  M = METINLER[dil]; M.kod = dil; document.documentElement.lang = dil; document.title = M.title;
+  M = METINLER[dil]; M.kod = dil; document.documentElement.lang = dil; document.documentElement.dir = dil === 'ar' ? 'rtl' : 'ltr'; document.title = M.title;
   for (const e of $$('[data-i]')) if (M[e.dataset.i]) e.textContent = M[e.dataset.i];
   for (const e of $$('[data-ia]')) e.setAttribute(e.tagName === 'IMG' ? 'alt' : 'aria-label', M[e.dataset.ia]);
   for (const e of $$('[data-il]')) e.setAttribute('aria-label', M[e.dataset.il]);
@@ -22,7 +22,7 @@ const cevir = window.cevir = () => {
 const yaz = (t, m, s) => { const e = document.createElement(t); e.textContent = m; if (s) e.className = s; return e; };
 
 /* --- sorular: kategori ya da arama --- */
-const sade = a => a.toLocaleLowerCase(dil).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ə/g, 'e');
+const sade = a => a.toLocaleLowerCase(dil).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ə/g, 'e').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\u064b-\u0655]/g, '');
 const katCiz = () => $('#ss-kat').replaceChildren(...SORULAR[dil].map(([a], i) => { const b = yaz('button', a); b.type = 'button'; b.onclick = () => { kat = i; $('#ss-ara').value = ''; soruCiz(); }; return b; }));
 const soruCiz = () => {
   const ara = sade($('#ss-ara').value.trim()), liste = ara ? SORULAR[dil].flatMap(k => k[1]).filter(s => sade(s.join(' ')).includes(ara)) : SORULAR[dil][kat][1];
@@ -55,7 +55,7 @@ const adimGoster = i => {
   $('#t_gorsel').innerHTML = i === 1
     ? `<svg viewBox="0 0 250 230"><path d="${YOL}" fill="none" stroke="#2f8bff" stroke-width="12" stroke-linecap="round"/><path d="${YOL}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 9" stroke-linecap="round"/><circle cx="210" cy="40" r="15" fill="#ffe600"/><circle cx="210" cy="40" r="6" fill="#071542"/><image href="img/pin.webp" width="54" height="70" x="${azHareket ? 93 : -27}" y="${azHareket ? 30 : -70}">${azHareket ? '' : `<animateMotion dur="4s" repeatCount="indefinite" path="${YOL}" calcMode="spline" keyTimes="0;.85;1" keyPoints="0;1;1" keySplines=".4 0 .3 1;0 0 1 1"/>`}</image></svg>`
     : i === 3 ? `<div class="isler">${[M.u.dx, ...M.isler].map((a, n) => `<div style="--n:${n}"><span>${a}</span><i></i></div>`).join('')}</div>`
-    : i === 4 ? `<div class="odeme"><img src="img/adim5.webp" alt=""><strong>7.00 ₼</strong><em>+190 ${M.litr}</em></div>`
+    : i === 4 ? `<div class="odeme"><img src="img/adim5.webp" alt=""><strong dir="ltr">21.00 ₼</strong><em><bdi dir="ltr">+190</bdi> ${M.litr}</em></div>`
     : `<img src="img/adim${i + 1}.webp" alt="">`;
 };
 const goz = new IntersectionObserver(g => { for (const x of g) if (x.isIntersecting && +x.target.dataset.n !== adim) adimGoster(+x.target.dataset.n); }, { rootMargin: matchMedia('(max-width: 700px)').matches ? '-72% 0px -27% 0px' : '-49% 0px -50% 0px' });
@@ -76,7 +76,7 @@ ay.oninput = () => { suHesap(); carp(W * .3, 9); carp(W * .8, -7); };
 const suBoy = () => { const r = su.getBoundingClientRect(), o = Math.min(devicePixelRatio || 1, 1.5); W = r.width; H = r.height; sc.width = W * o; sc.height = H * o; s2.setTransform(o, 0, 0, o, 0, 0); suHesap(); suCiz(t0); };
 const yuzey = (i, t) => H * (1 - seviye) - (i / (N - 1) - .5) * W * egim + dalga[i] + Math.sin(i * .16 + t * .0011) * 7 + Math.sin(i * .07 - t * .0007) * 9;
 const egri = (t, d) => { s2.beginPath(); s2.moveTo(0, H); for (let i = 0; i < N; i++) s2.lineTo(i / (N - 1) * W, yuzey(i, t + d * 900) - d); s2.lineTo(W, H); s2.closePath(); };
-const suCiz = t => {
+const suCiz = t => { samandira = dil === 'ar' && W > 900 ? .18 : .74; // başlığın karşı tarafında
   s2.clearRect(0, 0, W, H); const u = H * (1 - seviye);
   egri(t, 24); s2.fillStyle = '#9cc9ff'; s2.fill();
   egri(t, 12); s2.fillStyle = '#4c9dff'; s2.fill();
